@@ -1,0 +1,107 @@
+[
+  {
+    "id": "requirements-domain",
+    "label": "Requirements & Domain Modeling",
+    "description": "Turning needs into testable rules and a shared model of the domain."
+  },
+  {
+    "id": "architecture",
+    "label": "Architecture & System Design",
+    "description": "Components, boundaries, dependencies, and quality trade-offs."
+  },
+  {
+    "id": "code-design",
+    "label": "Code Design & Patterns",
+    "description": "Code-level principles and recurring ways objects or functions collaborate."
+  },
+  {
+    "id": "code-quality",
+    "label": "Code Quality & Refactoring",
+    "description": "Keeping code understandable and cheap to change."
+  },
+  {
+    "id": "programming-concepts",
+    "label": "Programming Concepts & Error Handling",
+    "description": "Language-level building blocks and ways of representing failure."
+  },
+  {
+    "id": "algorithms-data-structures",
+    "label": "Algorithms & Data Structures",
+    "description": "Choosing and reasoning about basic computational tools."
+  },
+  {
+    "id": "apis-contracts",
+    "label": "APIs & Contracts",
+    "description": "Stable interfaces between independently changing parts."
+  },
+  {
+    "id": "data-persistence",
+    "label": "Data & Persistence",
+    "description": "Modeling, storing, querying, and changing durable state."
+  },
+  {
+    "id": "clients-ux",
+    "label": "Clients & User Experience",
+    "description": "How users interact with a system through a browser, mobile, or desktop client."
+  },
+  {
+    "id": "concurrency",
+    "label": "Concurrency & Parallelism",
+    "description": "Coordinating work that overlaps in time within one process or machine."
+  },
+  {
+    "id": "distributed-systems",
+    "label": "Distributed Systems & Messaging",
+    "description": "Agreement, consistency, and communication across independent nodes and unreliable networks."
+  },
+  {
+    "id": "reliability",
+    "label": "Reliability & Resilience",
+    "description": "Preventing small faults from becoming user-visible failures."
+  },
+  {
+    "id": "security-privacy",
+    "label": "Security & Privacy",
+    "description": "Protecting systems and data from misuse and handling personal data responsibly."
+  },
+  {
+    "id": "networking",
+    "label": "Networking & Protocols",
+    "description": "How bytes move between machines and how applications communicate over networks."
+  },
+  {
+    "id": "performance",
+    "label": "Performance & Scalability",
+    "description": "Measuring and improving speed, capacity, and cost as load grows."
+  },
+  {
+    "id": "testing",
+    "label": "Testing & Verification",
+    "description": "Getting evidence that software behaves as intended and finding defects early."
+  },
+  {
+    "id": "version-control",
+    "label": "Version Control & Collaboration",
+    "description": "Managing changes and coordinating work on a shared codebase."
+  },
+  {
+    "id": "build-release",
+    "label": "Build & Release Engineering",
+    "description": "Turning source into a verifiable artifact and delivering it safely."
+  },
+  {
+    "id": "cloud-infrastructure",
+    "label": "Cloud & Infrastructure",
+    "description": "Runtime platforms, provisioning, and operational packaging beneath the application."
+  },
+  {
+    "id": "observability-ops",
+    "label": "Observability & Operations",
+    "description": "Understanding production behavior and responding to incidents."
+  },
+  {
+    "id": "engineering-process",
+    "label": "Engineering Process & Documentation",
+    "description": "How people decide, plan, document, and improve their work."
+  }
+]

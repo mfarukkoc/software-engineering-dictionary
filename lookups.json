@@ -1,0 +1,477 @@
+[
+  {
+    "situation": "A request timed out; can it be retried?",
+    "question": "The outcome of a write is unknown and I am considering sending it again.",
+    "start": [
+      "idempotency",
+      "idempotency-key",
+      "timeout",
+      "retry",
+      "circuit-breaker"
+    ],
+    "note": "Idempotency tells you what a repeat attempt can do to state; an idempotency key gives the server a way to recognize the same logical action. A timeout bounds how long you waited and leaves the outcome unknown; a retry decides whether and how to try again, and a circuit breaker can stop attempts while the dependency is failing. None of these makes a non-idempotent write safe without a stable guard."
+  },
+  {
+    "situation": "A dependency is hanging or failing",
+    "question": "Calls to one service or provider are slow or failing, and callers are running out of capacity.",
+    "start": [
+      "timeout",
+      "circuit-breaker",
+      "retry",
+      "tail-latency",
+      "idempotency"
+    ],
+    "note": "A timeout bounds the wait; a circuit breaker stops sending new calls while recent outcomes show failure; bounded retries with backoff handle transient errors. Read tail latency to see whether slow calls are reaching users, and idempotency before letting a half-open probe or retry repeat a write."
+  },
+  {
+    "situation": "Retries are creating duplicate work",
+    "question": "A timeout, retry, or message redelivery may have charged, ordered, or written twice.",
+    "start": [
+      "idempotency",
+      "idempotency-key",
+      "delivery-semantics",
+      "transactional-outbox",
+      "retry"
+    ],
+    "note": "Idempotency is the direct guard against a repeated logical action causing a second effect, and an idempotency key lets the receiver recognize the retry. Delivery semantics set expectations: at-least-once delivery can duplicate, while exactly-once is usually an effect achieved with idempotent consumers. An outbox reliably hands events to a relay but still delivers at least once; retrying is another source of repeats."
+  },
+  {
+    "situation": "Concurrent transactions are breaking an invariant",
+    "question": "Two transactions each look correct alone, but together they can leave data in an impossible state.",
+    "start": [
+      "isolation-levels",
+      "transaction",
+      "optimistic-locking",
+      "race-condition",
+      "idempotency"
+    ],
+    "note": "Start with isolation levels for database interleavings and transaction boundaries for all-or-nothing work. Optimistic locking detects conflicting writes after the fact and makes the caller retry, while a race condition in application code can survive a correct transaction unless the read-modify-write is protected. Idempotency is a separate guarantee about repeated requests; two transactions can still conflict when every request has a unique key."
+  },
+  {
+    "situation": "Average latency is fine, but some requests are slow",
+    "question": "Dashboards show a healthy mean while users still report intermittent delays.",
+    "start": [
+      "tail-latency",
+      "latency-vs-throughput",
+      "profiling",
+      "distributed-tracing",
+      "metrics"
+    ],
+    "note": "Start with tail latency and the latency-versus-throughput distinction to define what is slow. Metrics show whether the problem is broad or intermittent, while distributed tracing localizes delayed calls across services; profile the slow path before changing it. Caching and circuit breakers are remedies to consider after the cause is clear, not substitutes for diagnosis."
+  },
+  {
+    "situation": "Deciding whether to add a cache",
+    "question": "Repeated reads are expensive, but the data can change and multiple services or tenants may share the result.",
+    "start": [
+      "caching",
+      "tail-latency",
+      "coupling-cohesion",
+      "isolation-levels",
+      "threat-modeling"
+    ],
+    "note": "Caching only pays when there is reuse and some staleness is acceptable. Use tail latency to see whether misses hurt the slow end, coupling and cohesion to weigh a second source of truth and its invalidation paths, isolation levels to check stale reads beside transactions, and threat modeling to check what sensitive or tenant-specific data a shared cache could expose."
+  },
+  {
+    "situation": "Reviewing a new feature's security",
+    "question": "The feature crosses a trust boundary, stores sensitive data, or adds an external integration.",
+    "start": [
+      "threat-modeling",
+      "authentication",
+      "authorization",
+      "injection",
+      "tls"
+    ],
+    "note": "Threat modeling turns the feature into assets, data flows, and trust boundaries before choosing controls. Separate authentication (who is acting) from authorization (what they may do), and treat injection as a data-to-code boundary problem. TLS protects data in transit and caching changes where copies live; record consequential trade-offs in an architecture decision record."
+  },
+  {
+    "situation": "Code is hard to change safely",
+    "question": "Small feature changes require edits in many places, or tests are difficult to write without a full environment.",
+    "start": [
+      "coupling-cohesion",
+      "technical-debt",
+      "refactoring",
+      "code-review",
+      "property-based-testing"
+    ],
+    "note": "Coupling and cohesion explain why changes ripple; technical debt names the accumulated cost, and refactoring is one way to reduce it in small verified steps. Code review catches some design problems early, while property-based testing can check invariants in isolated core logic. Use an ADR when a boundary decision must be remembered."
+  },
+  {
+    "situation": "Recording a significant technical choice",
+    "question": "The team has chosen an approach with costly consequences and future maintainers will ask why.",
+    "start": [
+      "architecture-decision-record",
+      "request-for-comments",
+      "coupling-cohesion",
+      "threat-modeling"
+    ],
+    "note": "Use an RFC to explore a still-open proposal and an ADR to record the decision actually made and its consequences. Coupling and cohesion are useful lenses for boundary choices, and threat modeling surfaces security consequences you should not leave implicit."
+  },
+  {
+    "situation": "Testing logic with many possible inputs",
+    "question": "Examples are easy to write, but edge cases are hard to enumerate and a serializer, parser, or calculation keeps surprising the team.",
+    "start": [
+      "property-based-testing",
+      "unit-test",
+      "pure-function",
+      "idempotency"
+    ],
+    "note": "Start with property-based testing when you can state a rule that should hold for every valid input. Unit tests pin representative examples and regressions, pure functions make many cases cheap to generate, and idempotency is one useful property for repeated operations."
+  },
+  {
+    "situation": "Choosing an API style",
+    "question": "A client and server need an interface, and the team is weighing resource-oriented HTTP, operation calls, or a query language.",
+    "start": [
+      "rest",
+      "rpc",
+      "graphql",
+      "api-versioning"
+    ],
+    "note": "REST fits resource-oriented contracts over HTTP, RPC fits operation-centric calls, and GraphQL fits clients that need to select fields across a graph of data. API versioning decides how the contract will evolve. Whatever the style, put the contract, authorization, and idempotency for retried writes ahead of style preference."
+  },
+  {
+    "situation": "Changing a database schema without downtime",
+    "question": "A live table needs a new shape or backfill, and the application cannot stop while it changes.",
+    "start": [
+      "database-migration",
+      "backward-compatibility",
+      "transaction",
+      "rollback",
+      "feature-flag"
+    ],
+    "note": "Plan a database migration as expand/contract: add the new shape without breaking old readers, backfill in manageable batches, switch reads and writes, then remove the old path after rollback is no longer needed. Backward compatibility makes wire and semantic compatibility explicit; watch transaction size, locks, and index build cost. Feature flags separate deploying code from exposing the change, and rollback is only safe while old data is still maintained."
+  },
+  {
+    "situation": "Shipping changes with less risk",
+    "question": "The team can deploy often but wants smaller failures, faster feedback, and a way back.",
+    "start": [
+      "continuous-integration",
+      "continuous-delivery",
+      "canary-release",
+      "feature-flag",
+      "pull-request"
+    ],
+    "note": "Continuous integration keeps the mainline tested in small steps; continuous delivery keeps it releasable, whether or not production deployment is automatic. A small pull request is easier to review. Canary releases limit exposure through traffic, while feature flags separate deploying code from enabling behavior and provide a fast kill switch."
+  },
+  {
+    "situation": "Making tests trustworthy",
+    "question": "The suite has many tests, but defects still escape and failures sometimes look unrelated to the change.",
+    "start": [
+      "unit-test",
+      "integration-test",
+      "test-double",
+      "property-based-testing",
+      "acceptance-criteria"
+    ],
+    "note": "Balance fast unit tests with integration tests where real components matter. Test doubles should isolate a unit without quietly changing the contract it is supposed to honor; property-based testing covers many generated inputs, while acceptance criteria say what outcome the user needs. A large suite does not compensate for the wrong level of test or weak assertions."
+  },
+  {
+    "situation": "A feature adds login, roles, or tenant boundaries",
+    "question": "Users or services need to prove who they are, and the system must decide which data and actions each one may access.",
+    "start": [
+      "authentication",
+      "authorization",
+      "multi-tenancy",
+      "threat-modeling",
+      "tls"
+    ],
+    "note": "First separate authentication (proving identity) from authorization (deciding access), then enforce authorization at every data path. For tenant boundaries, continue with multi-tenancy: tenant identity belongs in queries, cache keys, queues, and storage paths. Threat modeling exposes trust boundaries and abuse cases; TLS protects credentials and data in transit, and injection remains a risk wherever input becomes a query or command."
+  },
+  {
+    "situation": "Adding sign-in through an external identity provider",
+    "question": "Users should sign in with a third-party account, and services need to call APIs on their behalf.",
+    "start": [
+      "oauth-2-0",
+      "authentication",
+      "authorization",
+      "secrets-management",
+      "threat-modeling"
+    ],
+    "note": "OAuth 2.0 is for delegated authorization, not proving who a user is; OpenID Connect adds the identity layer on top. Use authorization code with PKCE for user-facing sign-in and client credentials for service-to-service access. Keep client secrets and tokens out of source and logs, validate issuer, audience, and redirect URIs, and map the trust boundaries in a threat model before exposing login."
+  },
+  {
+    "situation": "The service degrades under overload",
+    "question": "Traffic is rising, requests pile up, and latency climbs until important work starts failing.",
+    "start": [
+      "backpressure",
+      "load-shedding",
+      "rate-limiting",
+      "autoscaling",
+      "serverless"
+    ],
+    "note": "Backpressure tells producers to slow down when consumers fall behind; load shedding deliberately drops or rejects lower-priority work when capacity is gone. Rate limiting caps each client or tenant, autoscaling adds capacity on a slower timescale, and serverless can shift some capacity to provider-managed infrastructure. Tail latency shows whether users are feeling the overload; choose explicit overflow behavior before unbounded queues do it for you."
+  },
+  {
+    "situation": "Designing a multi-tenant application",
+    "question": "One deployed system must serve many customer organizations without exposing or starving one another.",
+    "start": [
+      "multi-tenancy",
+      "authorization",
+      "bulkhead",
+      "rate-limiting",
+      "threat-modeling"
+    ],
+    "note": "Multi-tenancy is an isolation problem, not just a tenant_id column. Derive tenant identity from verified credentials, enforce it in data queries, cache keys, search indexes, queues, and background jobs, and test cross-tenant access. Authorization and threat modeling assess access and trust boundaries; bulkhead pools and rate limits address noisy neighbors. Transaction isolation levels do not enforce tenant isolation."
+  },
+  {
+    "situation": "Queries become slow as tables grow",
+    "question": "The same data-access code was fast on small test data and is now a bottleneck in production.",
+    "start": [
+      "database-index",
+      "n-plus-one-query",
+      "big-o-notation",
+      "profiling",
+      "caching"
+    ],
+    "note": "Start with the query plan and access paths: an index may be missing or mismatched, while an N+1 pattern multiplies round trips even when each query is fast. Big-O reasoning shows how cost grows with rows, profiling locates the true hot path, and caching helps only if stale results are acceptable."
+  },
+  {
+    "situation": "Two users edit the same record",
+    "question": "Two screens load one record, both users save changes, and one update silently overwrites the other.",
+    "start": [
+      "optimistic-locking",
+      "isolation-levels",
+      "transaction",
+      "race-condition"
+    ],
+    "note": "Optimistic locking lets readers proceed without long locks, then rejects a write when a version, timestamp, or ETag shows the record changed. The caller must handle the conflict, often by reloading and retrying; under heavy contention, pessimistic locking or serializable isolation may be simpler. A transaction alone does not make a lost update impossible at every isolation level."
+  },
+  {
+    "situation": "Deciding which test to write",
+    "question": "A behavior needs confidence, and the team is unsure whether it belongs in a unit, integration, contract, or end-to-end test.",
+    "start": [
+      "test-pyramid",
+      "unit-test",
+      "integration-test",
+      "end-to-end-test",
+      "contract-testing"
+    ],
+    "note": "Use unit tests for fast, focused rules and integration tests for real component seams; end-to-end tests cover a few critical user journeys through the deployed-like system. Contract tests check independently evolving consumers and providers without standing up everything. The pyramid is a heuristic: choose the cheapest test that would catch the risk you actually face."
+  },
+  {
+    "situation": "Rolling back a bad release",
+    "question": "A new version is causing errors and the team needs to restore service quickly without making the data worse.",
+    "start": [
+      "rollback",
+      "blue-green-deployment",
+      "canary-release",
+      "feature-flag",
+      "database-migration"
+    ],
+    "note": "A rollback plan starts before deployment: know which artifact and configuration were healthy and how quickly traffic can return. Feature flags, blue-green deployments, and canary releases reduce the need to roll back everything at once. Code rollback does not undo migrated data, so pair it with an expand/contract database migration and, where needed, a forward-fix."
+  },
+  {
+    "situation": "Deciding whether to merge or rebase",
+    "question": "A feature branch has diverged from main, and the team disagrees about which history to leave behind.",
+    "start": [
+      "merge",
+      "rebase",
+      "pull-request",
+      "trunk-based-development"
+    ],
+    "note": "Merge preserves history and is the normal way to combine shared branches; rebase rewrites your commits onto a new base for a cleaner local history. Do not rebase commits others already built on unless you coordinate a force-push. Pull requests and small trunk-based changes shape review and integration; choose the history you want before pressing the button."
+  },
+  {
+    "situation": "Running an incident and learning from it",
+    "question": "A production failure is underway or just ended, and the team must restore service, communicate, and prevent a repeat.",
+    "start": [
+      "incident-response",
+      "alerting",
+      "blameless-postmortem",
+      "service-level-objective",
+      "distributed-tracing"
+    ],
+    "note": "Incident response is about restoring service and communicating clearly before root cause is fully known; alerting should point to user-visible symptoms or fast burn. A blameless postmortem reconstructs the timeline and contributing conditions, then assigns follow-up actions. SLOs set the reliability bar and error budget that make response proportionate; traces help locate the failing path."
+  },
+  {
+    "situation": "Validating a new product idea cheaply",
+    "question": "The team has an uncertain idea and needs learning from real users before committing to a full build.",
+    "start": [
+      "minimum-viable-product",
+      "spike",
+      "user-story",
+      "feature-flag",
+      "technical-debt"
+    ],
+    "note": "An MVP is the smallest product that can test a meaningful hypothesis with real users, not the smallest code package. A spike is a timeboxed technical investigation, and a user story frames a need without pretending to be a specification. Feature flags limit exposure; technical debt records shortcuts taken for speed. Validate the riskiest assumption first."
+  },
+  {
+    "situation": "Choosing how a web page is rendered",
+    "question": "The team is weighing server HTML, browser rendering, a single-page application, or a hybrid for a new screen.",
+    "start": [
+      "server-side-rendering",
+      "client-side-rendering",
+      "single-page-application",
+      "hydration",
+      "accessibility"
+    ],
+    "note": "Server-side rendering puts HTML in the first response; client-side rendering builds views in the browser; an SPA uses client-side navigation after the first load. Hydration is the handoff from server HTML to a client framework and is not automatic in every SSR setup. Accessibility applies to all of them and cannot be left to an audit after launch."
+  },
+  {
+    "situation": "Scaling writes beyond one database node",
+    "question": "A single database cannot absorb the write volume or data size, and the team is considering distribution.",
+    "start": [
+      "partitioning",
+      "replication",
+      "consistent-hashing",
+      "cap-theorem",
+      "eventual-consistency"
+    ],
+    "note": "Partitioning spreads a dataset across nodes by key, while replication keeps copies of the same data for availability or read scaling. Consistent hashing limits key movement when nodes change, but hot keys still hurt. CAP and eventual consistency frame the trade-offs under partitions and when reads may be stale."
+  },
+  {
+    "situation": "Preventing browser-side attacks",
+    "question": "A web feature displays user content or changes data on behalf of a signed-in user, and the team wants to avoid script execution and forged requests.",
+    "start": [
+      "cross-site-scripting",
+      "cross-site-request-forgery",
+      "injection",
+      "authorization",
+      "tls"
+    ],
+    "note": "Cross-site scripting executes untrusted data as code in a victim's browser; cross-site request forgery makes the browser send an authenticated request the user did not intend. Injection is the broader code/data confusion that includes XSS, while authorization and TLS limit impact but do not remove either flaw. Use context-specific output encoding, sanitization where necessary, CSRF defenses, and a threat model."
+  },
+  {
+    "situation": "Choosing how to observe a failing system",
+    "question": "Production is misbehaving, and the team needs to decide which signals to collect and how to make them actionable.",
+    "start": [
+      "metrics",
+      "structured-logging",
+      "distributed-tracing",
+      "alerting",
+      "service-level-objective"
+    ],
+    "note": "Metrics show rates, latency distributions, saturation, and business counters over time; structured logging records individual events with consistent fields; distributed tracing follows one request across services. Use SLOs to define what matters, then alert on actionable symptoms or error-budget burn rather than every anomaly. Logs alone make trend and alert questions expensive."
+  },
+  {
+    "situation": "Routing traffic to services and exposing APIs",
+    "question": "Clients need stable entry points while backends scale, move, and fail behind them.",
+    "start": [
+      "api-gateway",
+      "service-discovery",
+      "load-balancer",
+      "dns",
+      "rate-limiting"
+    ],
+    "note": "DNS gives stable names with coarse, cached steering; a load balancer spreads traffic across healthy backends; service discovery supplies changing instance endpoints; an API gateway adds API-level routing, token validation, quotas, and protocol translation at the edge. Use each at the layer whose job it actually does: a gateway does not replace per-object authorization, and DNS is not a health-aware balancer."
+  },
+  {
+    "situation": "Coordinating a workflow across services",
+    "question": "A business process spans several services or databases, and it must stay consistent without one shared transaction.",
+    "start": [
+      "saga",
+      "transactional-outbox",
+      "event-sourcing",
+      "cqrs",
+      "delivery-semantics"
+    ],
+    "note": "A saga coordinates local transactions with compensations; an outbox reliably publishes a local commit; event sourcing records facts as a log; CQRS separates read and write models when their shapes diverge. Delivery semantics explain what duplicates or loss to expect. These patterns combine but solve different problems; none gives one atomic transaction across services."
+  },
+  {
+    "situation": "Running a replicated cluster or leader election",
+    "question": "Several nodes need to agree on membership, leadership, or committed state while failures and partitions are possible.",
+    "start": [
+      "consensus",
+      "leader-election",
+      "quorum",
+      "replication",
+      "vector-clock"
+    ],
+    "note": "Consensus protocols such as Raft or Paxos replicate an ordered log using majorities; leader election is often built on consensus or leases and needs fencing against split brain. Quorums define overlapping majorities, replication copies data, and vector clocks track causal ordering rather than agreement. Choose based on the failure model and consistency required."
+  },
+  {
+    "situation": "Designing or reviewing a relational schema",
+    "question": "A team is modeling durable business data and deciding how to normalize, index, and denormalize it.",
+    "start": [
+      "relational-model",
+      "normalization",
+      "query-plan",
+      "database-index",
+      "denormalization"
+    ],
+    "note": "Start with the relational model and normalize to remove redundancy and update anomalies. Read query plans before adding indexes; an index is maintained on every write and has no staleness window. Denormalize or add materialized views deliberately for measured read needs, since they trade freshness or write cost. ORM mapping should not drive the schema by accident."
+  },
+  {
+    "situation": "Allowing browser calls to your API from another origin",
+    "question": "A frontend on a different scheme, host, or port needs to call an API in the browser.",
+    "start": [
+      "cors",
+      "cross-site-request-forgery",
+      "cross-site-scripting",
+      "authentication",
+      "authorization"
+    ],
+    "note": "CORS is a browser read-access policy, not authentication or a CSRF defense. Configure explicit allowed origins, methods, headers, and credentials; do not reflect arbitrary origins or disable credentials protections. Pair it with proper authentication and authorization plus CSRF and XSS defenses; server-to-server calls are unaffected by CORS."
+  },
+  {
+    "situation": "Designing an authorization model",
+    "question": "Roles are no longer enough, and the team is deciding how to express and enforce permissions.",
+    "start": [
+      "authorization",
+      "rbac",
+      "abac",
+      "least-privilege",
+      "multi-tenancy"
+    ],
+    "note": "Start with deny-by-default authorization and the simplest model that answers the questions: RBAC for stable job functions, ABAC when context attributes drive decisions. Least privilege constrains both, and multi-tenancy adds an isolation boundary that must hold at every data path. Keep policy testable and avoid scattering checks across UI and handlers."
+  },
+  {
+    "situation": "Hardening the software supply chain",
+    "question": "The team wants confidence that dependencies, builds, and release artifacts have not been tampered with.",
+    "start": [
+      "supply-chain-security",
+      "dependency-resolution",
+      "lockfile",
+      "reproducible-build",
+      "secrets-management"
+    ],
+    "note": "Pin and resolve dependencies deliberately, commit a lockfile, build from verified inputs, and make artifacts reproducible so independent rebuilds can be compared. Protect signing keys and registry credentials with secrets management. Reproducibility detects post-build substitution but not a compromised compiler or dependency, so provenance and vulnerability review still matter."
+  },
+  {
+    "situation": "Choosing a runtime platform for a service",
+    "question": "A service needs a home, and the team is weighing virtual machines, containers, serverless functions, and orchestration.",
+    "start": [
+      "virtual-machine",
+      "container",
+      "serverless",
+      "container-orchestration",
+      "autoscaling"
+    ],
+    "note": "A virtual machine gives a full guest OS and strong isolation; a container shares the host kernel and packages user-space dependencies; serverless hides provisioning and scales per event but has execution limits. Orchestration manages many containers, and autoscaling adjusts capacity. Pick for isolation, portability, operational effort, and cost, not fashion."
+  },
+  {
+    "situation": "The test suite is slow, flaky, or gives false confidence",
+    "question": "Tests pass often enough, but the team does not trust what the suite proves.",
+    "start": [
+      "flaky-test",
+      "code-coverage",
+      "mutation-testing",
+      "fuzzing",
+      "regression-test"
+    ],
+    "note": "A flaky test is usually a defect in the test or environment, but it can be exposing a real product race; investigate before dismissing or quarantining it, and do not retry it away. Coverage shows what ran, not whether assertions are strong; mutation testing checks whether faults are caught, and fuzzing explores hostile inputs. Regression tests protect confirmed fixes. Use the risk profile to choose which signal to add."
+  },
+  {
+    "situation": "Preparing for a traffic spike",
+    "question": "A known launch or seasonal peak is coming, and the team needs to know whether the system will hold.",
+    "start": [
+      "load-testing",
+      "capacity-planning",
+      "queueing-theory",
+      "autoscaling",
+      "load-shedding"
+    ],
+    "note": "Load-test with a realistic arrival model and realistic data, not just sequential clients. Capacity planning turns demand forecasts into headroom, queueing theory explains why latency rises sharply near saturation, and autoscaling adds capacity with a lag. Load shedding is the explicit overload response when demand exceeds capacity. Measure bottlenecks before buying more replicas."
+  },
+  {
+    "situation": "Detecting failures before users report them",
+    "question": "The team wants earlier warning that a key journey is broken, and a clear next step when an alert fires.",
+    "start": [
+      "synthetic-monitoring",
+      "real-user-monitoring",
+      "alerting",
+      "metrics",
+      "runbook"
+    ],
+    "note": "Synthetic checks exercise known journeys on a schedule and work without real traffic; real-user monitoring shows what actual clients experience and needs privacy care. Metrics and alerting turn these signals into actionable pages, and a runbook says what to do next. Alert on symptoms and error-budget burn, not every anomaly."
+  }
+]
