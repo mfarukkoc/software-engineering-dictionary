@@ -41,34 +41,68 @@ cd software-engineering-dictionary
 
 To update an existing clone later, run `git pull --ff-only` from the repository folder.
 
-### 2. Use it as an agent skill
+If you only plan to use the skill through an agent, you can skip this clone and use the agent-specific install command below instead.
 
-Keep the whole repository folder intact and place it in the skills directory your agent loads, with [SKILL.md](SKILL.md) at the repository root.
+### 2. Install for your agent
 
-```text
-skills/
-  software-engineering-dictionary/
-    SKILL.md
-    INDEX.md
-    ...
+This repository follows the open Agent Skills `SKILL.md` layout. Keep the whole folder intact, with [SKILL.md](SKILL.md) at its root, and place it where your agent looks for skills. Each command below installs a copy into the agent's skill directory. The steps use Bash syntax; on Windows PowerShell, create parent folders with `New-Item -ItemType Directory -Force -Path <path>` and use paths such as `$HOME\.claude\skills\software-engineering-dictionary`.
+
+#### Claude Code
+
+Claude Code reads personal skills from `~/.claude/skills/` and project skills from `.claude/skills/`.
+
+```bash
+mkdir -p ~/.claude/skills
+git clone https://github.com/mfarukkoc/software-engineering-dictionary.git ~/.claude/skills/software-engineering-dictionary
 ```
 
-If your agent supports a configurable skills directory, point it at the parent folder containing `software-engineering-dictionary`. Reload skills or start a new agent session after adding it. The agent reads the `name` and `description` in the [SKILL.md](SKILL.md) frontmatter to decide when the skill is relevant.
+Start a new Claude Code session. Invoke the skill with `/software-engineering-dictionary`, or ask a matching software engineering question and let Claude load it automatically. For one project only, clone into that project's `.claude/skills/software-engineering-dictionary` instead.
+
+#### Codex
+
+Codex reads personal skills from `~/.agents/skills/` and repository skills from `.agents/skills/`.
+
+```bash
+mkdir -p ~/.agents/skills
+git clone https://github.com/mfarukkoc/software-engineering-dictionary.git ~/.agents/skills/software-engineering-dictionary
+```
+
+In Codex CLI or the IDE extension, run `/skills` or type `$` to mention `software-engineering-dictionary`. Codex can also choose it automatically when the task matches. Newer Codex CLI releases omit skill descriptions from the initial list by default, so an explicit mention is the most reliable trigger. For one project only, clone into `.agents/skills/software-engineering-dictionary` at that project's repository root.
+
+#### Gemini CLI
+
+Install from GitHub with Gemini's skill manager:
+
+```bash
+gemini skills install https://github.com/mfarukkoc/software-engineering-dictionary.git
+```
+
+Confirm the prompt, then run `gemini skills list` to verify. In a session, `/skills list` shows discovered skills and `/skills reload` refreshes them. Ask a matching software engineering question and approve the activation prompt. To install manually instead, clone into `~/.gemini/skills/software-engineering-dictionary` or the cross-tool `~/.agents/skills/software-engineering-dictionary`. Add `--scope workspace` to the install command to restrict it to the current project.
+
+#### Antigravity (Google)
+
+Google's Gemini CLI documentation notes that unpaid and Google One users moved to Antigravity CLI in June 2026. Antigravity reads the same `SKILL.md` format. For personal use across the Antigravity App, CLI, and IDE extensions, install at `~/.gemini/config/skills/`; the cross-tool location `~/.agents/skills/` also works.
+
+```bash
+mkdir -p ~/.gemini/config/skills
+git clone https://github.com/mfarukkoc/software-engineering-dictionary.git ~/.gemini/config/skills/software-engineering-dictionary
+```
+
+In the Antigravity App, invoke `/software-engineering-dictionary` or let it activate automatically. In Antigravity CLI, use `/skills` to list skills, `/software-engineering-dictionary` to invoke it, or `/skills reload` after adding it. Workspace skills live in `.agents/skills/` inside the project.
+
+#### Other agents or chat apps
+
+If your agent does not discover skill folders, add a pointer to its instruction file or paste it into the chat:
+
+```text
+For software engineering design, review, or troubleshooting tasks, read <path-to-repo>/SKILL.md first.
+```
+
+Use `AGENTS.md` (Codex, Antigravity), `CLAUDE.md` (Claude Code), or `GEMINI.md` (Gemini CLI, Antigravity), or tell the chat to read the files from your local checkout.
 
 You can also read the Markdown files directly in any editor or browser; no agent, network connection, or runtime is required for manual lookup.
 
-### 3. Verify the installation (optional)
-
-The build and validation scripts require **Python 3.10 or newer** and have **no third-party dependencies**. Reading the dictionary does not require Python.
-
-```bash
-python -B tools/build.py --check
-python -B tools/validate.py
-```
-
-Both commands should exit with code `0`. The first confirms that all generated views are current; the second checks content, aliases, links, lookups, the skill frontmatter, and generated-view parity.
-
-If `python` is not the Python 3 command on your system, use `python3` or `py -3` instead. The optional `-B` flag prevents Python from writing `__pycache__` files.
+Official references: [Claude Code skills](https://code.claude.com/docs/en/skills), [Codex skills](https://learn.chatgpt.com/docs/build-skills), [Gemini CLI skills](https://geminicli.com/docs/cli/skills/), and [Antigravity skills](https://antigravity.google/docs/skills/).
 
 ## How to use it
 
@@ -119,9 +153,20 @@ The canonical structured content lives in [entries.json](entries.json). The Mark
 | [categories.json](categories.json) | The 21-category taxonomy and display order. |
 | [tags.json](tags.json) | Controlled cross-cutting facets used by entry tags. |
 | [lookups.json](lookups.json) | Curated task and symptom maps. |
-| [tools/](tools/) | [build.py](tools/build.py), [validate.py](tools/validate.py), [entry.schema.json](tools/entry.schema.json), and the full [authoring contract](tools/README.md). |
+| [tools/](tools/) | Optional maintainer tooling: [build.py](tools/build.py), [validate.py](tools/validate.py), [entry.schema.json](tools/entry.schema.json), and the [authoring contract](tools/README.md). Not needed for agent setup or lookup. |
 
-## Maintenance and contributing
+## Maintenance (optional, for contributors)
+
+Agent setup and normal lookup need no Python or runtime. The following tools are only for editing and maintaining the dictionary. They require **Python 3.10 or newer** and have **no third-party dependencies**.
+
+From the repository root, check that generated views are current and validate the corpus:
+
+```bash
+python -B tools/build.py --check
+python -B tools/validate.py
+```
+
+Both commands should exit with code `0`. `build.py --check` confirms the generated views are current; `validate.py` checks content, aliases, links, lookups, the skill frontmatter, and generated-view parity. If `python` is not the Python 3 command on your system, use `python3` or `py -3`; the optional `-B` flag prevents Python from writing `__pycache__` files.
 
 Generated files are [INDEX.md](INDEX.md), [ALIASES.md](ALIASES.md), [LOOKUP.md](LOOKUP.md), and `terms/*.md`. Do not edit them by hand; edit the source JSON files, then rebuild.
 
