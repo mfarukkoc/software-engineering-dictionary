@@ -1,9 +1,9 @@
 ---
 name: software-engineering-dictionary
-description: Offline, decision-oriented lookup for general software engineering concepts, patterns, metrics, protocols, and practices. Use when naming a technique, comparing design options, reviewing a system or test strategy, or diagnosing failures such as retries creating duplicate work, slow tail latency, or unclear transaction behavior.
+description: Decision-oriented lookup for general software engineering concepts, patterns, metrics, protocols, and practices. Use when naming a technique, comparing design options, reviewing a system or test strategy, or diagnosing failures such as retries creating duplicate work, slow tail latency, or unclear transaction behavior.
 ---
 
-# Software Engineering Dictionary (offline)
+# Software Engineering Dictionary
 
 A local, stack-neutral reference for developing software systems. No network access is needed. This is the version 1.0 corpus (M3): 272 entries across all 21 planned categories. It is a broad reference for everyday software work, not an exhaustive encyclopedia.
 

@@ -1,6 +1,6 @@
 # Software Engineering Dictionary
 
-An offline, decision-oriented reference and agent skill for general software engineering concepts, patterns, metrics, protocols, and practices. Each entry explains what a concept is, when it fits and when it does not, how it works, its trade-offs, a concrete example, common misconceptions, and related alternatives.
+A decision-oriented reference and agent skill for general software engineering concepts, patterns, metrics, protocols, and practices. Each entry explains what a concept is, when it fits and when it does not, how it works, its trade-offs, a concrete example, common misconceptions, and related alternatives.
 
 **Current corpus:** 272 entries across 21 categories, with 961 aliases, 1,273 related links, and 40 task/symptom lookup maps.
 
@@ -122,7 +122,7 @@ Use the skill to compare RBAC and ABAC for a multi-tenant API. Include trade-off
 Review this service design for tail-latency and reliability problems. Start from LOOKUP.md, cite the relevant entries, and point out where the trade-offs depend on my workload.
 ```
 
-You can provide code, diagrams, metrics, or an architecture description alongside the request. The dictionary itself is offline; it supplies engineering judgment and reference material, not live measurements or a substitute for testing the actual system.
+You can provide code, diagrams, metrics, or an architecture description alongside the request. The dictionary supplies engineering judgment and reference material, not live measurements or a substitute for testing the actual system.
 
 ### Browse the dictionary manually
 
