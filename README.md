@@ -4,6 +4,8 @@ A decision-oriented reference and agent skill for general software engineering c
 
 **Current corpus:** 272 entries across 21 categories, with 961 aliases, 1,273 related links, and 40 task/symptom lookup maps.
 
+**Website:** [engineering.mfarukkoc.com](https://engineering.mfarukkoc.com/) — the illustrated companion to this repository, with an animated visual note for every entry, full-text search, domains, and problem paths.
+
 ## What's inside
 
 | Category | Entries |
@@ -125,6 +127,8 @@ Review this service design for tail-latency and reliability problems. Start from
 You can provide code, diagrams, metrics, or an architecture description alongside the request. The dictionary supplies engineering judgment and reference material, not live measurements or a substitute for testing the actual system.
 
 ### Browse the dictionary manually
+
+Prefer browsing visually? The illustrated companion site at [engineering.mfarukkoc.com](https://engineering.mfarukkoc.com/) covers all 272 entries with an animated visual note for each, plus search, domains, related entries, and 40 problem paths.
 
 1. **Know the term?** Open [INDEX.md](INDEX.md), find the term by category, then read its section in the matching chapter under `terms/`.
 2. **Know an acronym, expansion, alternate spelling, or close search term?** Search [ALIASES.md](ALIASES.md), then open the canonical entry it names.

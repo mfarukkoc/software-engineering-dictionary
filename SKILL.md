@@ -7,6 +7,8 @@ description: Decision-oriented lookup for general software engineering concepts,
 
 A local, stack-neutral reference for developing software systems. No network access is needed. This is the version 1.0 corpus (M3): 272 entries across all 21 planned categories. It is a broad reference for everyday software work, not an exhaustive encyclopedia.
 
+The illustrated companion website is at [engineering.mfarukkoc.com](https://engineering.mfarukkoc.com/); it covers the same entries with an animated visual note, search, and problem paths.
+
 All paths below are relative to this skill's folder.
 
 ## Look up a term
